@@ -17,12 +17,16 @@ def load_builder():
 class HolidayDataTest(unittest.TestCase):
     def test_cp932_decoding(self):
         mod = load_builder()
-        sample = "国民の祝日・休日月日,国民の祝日・休日名称
-2026/1/1,元日
-".encode("cp932")
+        sample = "国民の祝日・休日月日,国民の祝日・休日名称\n2026/1/1,元日\n".encode("cp932")
         text, enc = mod.decode_cao_bytes(sample)
         self.assertEqual(enc, "cp932")
         self.assertIn("元日", text)
+
+    def test_parse_holidays_year_filter(self):
+        mod = load_builder()
+        sample = "国民の祝日・休日月日,国民の祝日・休日名称\n2025/1/1,元日\n2026/9/22,休日\n2027/3/22,休日\n"
+        parsed = mod.parse_holidays(sample, from_year=2026, to_year=2026)
+        self.assertEqual(parsed, {"2026-09-22": "休日"})
 
     def test_json_counts_and_key_dates(self):
         data = json.loads((ROOT / "assets" / "jp-holidays.json").read_text(encoding="utf-8"))
